@@ -77,6 +77,11 @@ Archive::Archive(const std::string &name, std::stringstream input,
     *this >> object_export;
     export_map.push_back(std::move(object_export));
   }
+
+  for (auto &object_export : export_map) {
+    object_export.class_name = object_name(object_export.class_reference);
+    object_export.super_name = object_name(object_export.super_reference);
+  }
 }
 
 auto Archive::object_name(Index index) const -> Name {
@@ -178,15 +183,9 @@ auto Archive::operator>>(ObjectImport &object_import) -> Archive & {
 }
 
 auto Archive::operator>>(ObjectExport &object_export) -> Archive & {
-  Index class_index{};
-  Index super_index{};
-
-  *this >> class_index >> super_index >> object_export.package_index >>
-      object_export.object_name >> object_export.object_flags >>
-      object_export.serial_size;
-
-  object_export.class_name = object_name(class_index);
-  object_export.super_name = object_name(super_index);
+  *this >> object_export.class_reference >> object_export.super_reference >>
+      object_export.package_index >> object_export.object_name >>
+      object_export.object_flags >> object_export.serial_size;
 
   if (object_export.serial_size > 0) {
     *this >> object_export.serial_offset;
