@@ -43,6 +43,8 @@ struct ObjectExport {
   Index serial_offset;
 
   std::shared_ptr<Object> object;
+  Index class_reference{};
+  Index super_reference{};
 };
 
 struct GUID {
